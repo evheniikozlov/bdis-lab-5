@@ -32,3 +32,28 @@ class BPlusTree:
         if i < len(leaf.keys) and leaf.keys[i] == key:
             return leaf.values[i]
         return None
+
+    def greater_than(self, name):
+        key = name_hash(name)
+        leaf = self.find_leaf(key)
+        i = bisect_right(leaf.keys, key)
+        found = []
+        while leaf is not None:
+            found.extend(leaf.values[i:])
+            leaf = leaf.next
+            i = 0
+        return found
+
+    def less_than(self, name):
+        key = name_hash(name)
+        leaf = self.root
+        while not leaf.is_leaf:
+            leaf = leaf.children[0]
+        found = []
+        while leaf is not None:
+            i = bisect_left(leaf.keys, key)
+            found.extend(leaf.values[:i])
+            if i < len(leaf.keys):
+                break
+            leaf = leaf.next
+        return found
