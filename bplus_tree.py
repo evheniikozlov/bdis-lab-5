@@ -1,7 +1,6 @@
 from bisect import bisect_left, bisect_right
 
-from name_hash import name_hash
-
+from name_hash import hash_to_word, name_hash
 
 class Node:
     def __init__(self, is_leaf):
@@ -180,3 +179,36 @@ class BPlusTree:
             self.merge(parent, i - 1)
         else:
             self.merge(parent, i)
+
+    def delete_from(self, node, key):
+        if node.is_leaf:
+            i = bisect_left(node.keys, key)
+            if i == len(node.keys) or node.keys[i] != key:
+                return False
+            node.keys.pop(i)
+            node.values.pop(i)
+            return True
+        i = bisect_right(node.keys, key)
+        child = node.children[i]
+        found = self.delete_from(child, key)
+        if len(child.keys) < self.min_keys(child):
+            self.fix_child(node, i)
+        return found
+
+    def delete(self, name):
+        found = self.delete_from(self.root, name_hash(name))
+        if not self.root.is_leaf and len(self.root.keys) == 0:
+            self.root = self.root.children[0]
+        return found
+
+    def show(self):
+        level = [self.root]
+        while level:
+            boxes = []
+            next_level = []
+            for node in level:
+                words = [hash_to_word(key) for key in node.keys]
+                boxes.append("[" + " ".join(words) + "]")
+                next_level.extend(node.children)
+            print("  ".join(boxes))
+            level = next_level

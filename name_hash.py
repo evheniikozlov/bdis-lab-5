@@ -17,6 +17,14 @@ def name_hash(name):
         code = code * 100 + number
     return code
 
+def hash_to_word(code):
+    digits = f"{code:0{2 * MAX_LEN}d}"
+    word = ""
+    for position in range(MAX_LEN):
+        number = int(digits[2 * position:2 * position + 2])
+        if number > 0:
+            word += ALPHABET[number - 1]
+    return word
 
 if __name__ == "__main__":
     names = ["Ян", "Іваненко", "Бойченко", "Євтушенко", "Бойко"]
