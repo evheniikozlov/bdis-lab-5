@@ -103,7 +103,7 @@ class BPlusTree:
 
     def insert(self, name, phone):
         key = name_hash(name)
-        
+
         if self.is_full_for(key):
             raise OverflowError(f"дерево заповнене, не вдалося вставити {name!r}")
         
@@ -126,3 +126,27 @@ class BPlusTree:
             and key not in node.keys
             and all(len(step.keys) == self.order - 1 for step in path)
         )
+    
+    def borrow_from_left(self, parent, i):
+        child = parent.children[i]
+        left = parent.children[i - 1]
+        if child.is_leaf:
+            child.keys.insert(0, left.keys.pop())
+            child.values.insert(0, left.values.pop())
+            parent.keys[i - 1] = child.keys[0]
+        else:
+            child.keys.insert(0, parent.keys[i - 1])
+            parent.keys[i - 1] = left.keys.pop()
+            child.children.insert(0, left.children.pop())
+
+    def borrow_from_right(self, parent, i):
+        child = parent.children[i]
+        right = parent.children[i + 1]
+        if child.is_leaf:
+            child.keys.append(right.keys.pop(0))
+            child.values.append(right.values.pop(0))
+            parent.keys[i] = right.keys[0]
+        else:
+            child.keys.append(parent.keys[i])
+            parent.keys[i] = right.keys.pop(0)
+            child.children.append(right.children.pop(0))
