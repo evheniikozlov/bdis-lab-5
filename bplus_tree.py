@@ -68,3 +68,45 @@ class BPlusTree:
         right.next = leaf.next
         leaf.next = right
         return right.keys[0], right
+
+    def split_internal(self, node):
+        middle = len(node.keys) // 2
+        separator = node.keys[middle]
+        right = Node(is_leaf=False)
+        right.keys = node.keys[middle + 1:]
+        right.children = node.children[middle + 1:]
+        node.keys = node.keys[:middle]
+        node.children = node.children[:middle + 1]
+        return separator, right
+
+    def insert_into(self, node, key, name, phone):
+        if node.is_leaf:
+            i = bisect_left(node.keys, key)
+            if i < len(node.keys) and node.keys[i] == key:
+                node.values[i]["phones"].append(phone)
+                return None
+            node.keys.insert(i, key)
+            node.values.insert(i, {"name": name, "phones": [phone]})
+        else:
+            i = bisect_right(node.keys, key)
+            split = self.insert_into(node.children[i], key, name, phone)
+            if split is None:
+                return None
+            separator, right = split
+            node.keys.insert(i, separator)
+            node.children.insert(i + 1, right)
+        if len(node.keys) < self.order:
+            return None
+        if node.is_leaf:
+            return self.split_leaf(node)
+        return self.split_internal(node)
+
+    def insert(self, name, phone):
+        key = name_hash(name)
+        split = self.insert_into(self.root, key, name, phone)
+        if split is not None:
+            separator, right = split
+            new_root = Node(is_leaf=False)
+            new_root.keys = [separator]
+            new_root.children = [self.root, right]
+            self.root = new_root
