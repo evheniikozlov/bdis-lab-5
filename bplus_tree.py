@@ -57,3 +57,14 @@ class BPlusTree:
                 break
             leaf = leaf.next
         return found
+
+    def split_leaf(self, leaf):
+        middle = len(leaf.keys) // 2
+        right = Node(is_leaf=True)
+        right.keys = leaf.keys[middle:]
+        right.values = leaf.values[middle:]
+        leaf.keys = leaf.keys[:middle]
+        leaf.values = leaf.values[:middle]
+        right.next = leaf.next
+        leaf.next = right
+        return right.keys[0], right
