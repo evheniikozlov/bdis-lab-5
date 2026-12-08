@@ -150,3 +150,33 @@ class BPlusTree:
             child.keys.append(parent.keys[i])
             parent.keys[i] = right.keys.pop(0)
             child.children.append(right.children.pop(0))
+
+    def min_keys(self, node):
+        if node.is_leaf:
+            return self.order // 2
+        return (self.order + 1) // 2 - 1
+
+    def merge(self, parent, i):
+        left = parent.children[i]
+        right = parent.children[i + 1]
+        if left.is_leaf:
+            left.keys.extend(right.keys)
+            left.values.extend(right.values)
+            left.next = right.next
+        else:
+            left.keys.append(parent.keys[i])
+            left.keys.extend(right.keys)
+            left.children.extend(right.children)
+        parent.keys.pop(i)
+        parent.children.pop(i + 1)
+
+    def fix_child(self, parent, i):
+        children = parent.children
+        if i > 0 and len(children[i - 1].keys) > self.min_keys(children[i - 1]):
+            self.borrow_from_left(parent, i)
+        elif i < len(parent.keys) and len(children[i + 1].keys) > self.min_keys(children[i + 1]):
+            self.borrow_from_right(parent, i)
+        elif i > 0:
+            self.merge(parent, i - 1)
+        else:
+            self.merge(parent, i)
