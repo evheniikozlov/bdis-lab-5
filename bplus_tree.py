@@ -103,6 +103,10 @@ class BPlusTree:
 
     def insert(self, name, phone):
         key = name_hash(name)
+        
+        if self.is_full_for(key):
+            raise OverflowError(f"дерево заповнене, не вдалося вставити {name!r}")
+        
         split = self.insert_into(self.root, key, name, phone)
         if split is not None:
             separator, right = split
@@ -110,3 +114,15 @@ class BPlusTree:
             new_root.keys = [separator]
             new_root.children = [self.root, right]
             self.root = new_root
+
+    def is_full_for(self, key):
+        node = self.root
+        path = [node]
+        while not node.is_leaf:
+            node = node.children[bisect_right(node.keys, key)]
+            path.append(node)
+        return (
+            len(path) == self.max_depth
+            and key not in node.keys
+            and all(len(step.keys) == self.order - 1 for step in path)
+        )
